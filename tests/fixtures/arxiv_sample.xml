@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>arXiv.org</title>
+  <id>http://arxiv.org/api/test</id>
+  <updated>2026-11-27T00:00:00Z</updated>
+  <entry>
+    <id>http://arxiv.org/abs/2611.00001v1</id>
+    <title>Tool-Calling LLM Agents for Multi-Step Planning</title>
+    <summary>We present an LLM agent that uses tool calling and planning to solve multi-step tasks. Our agent benchmark shows strong results on autonomous agent evaluation.</summary>
+    <published>2026-11-26T10:00:00Z</published>
+    <updated>2026-11-26T10:00:00Z</updated>
+    <author><name>Test Author</name></author>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2611.00002v1</id>
+    <title>Efficient Merging of RDF Graphs</title>
+    <summary>A method for merging RDF graphs. The agentic workflow of graph merging is described.</summary>
+    <published>2026-11-25T09:00:00Z</published>
+    <updated>2026-11-25T09:00:00Z</updated>
+    <author><name>Graph Author</name></author>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2611.00003v1</id>
+    <title>Classical Planning Without Learning</title>
+    <summary>We study planning algorithms for deterministic domains, with no learning component.</summary>
+    <published>2026-11-24T08:00:00Z</published>
+    <updated>2026-11-24T08:00:00Z</updated>
+    <author><name>Planner Author</name></author>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2611.00004v1</id>
+    <title>Multi-Agent Collaboration via Shared Memory</title>
+    <summary>Autonomous agents coordinate through shared memory in multi-agent settings. We evaluate the approach with an agent benchmark.</summary>
+    <published>2026-11-27T11:00:00Z</published>
+    <updated>2026-11-27T11:00:00Z</updated>
+    <author><name>Team Author</name></author>
+    <category term="cs.MA" scheme="http://arxiv.org/schemas/atom"/>
+  </entry>
+</feed>
