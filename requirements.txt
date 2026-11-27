@@ -1,0 +1,4 @@
+requests==2.34.2
+feedparser==6.0.14
+langgraph==1.2.24
+langchain-core==1.8.5
