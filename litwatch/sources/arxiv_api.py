@@ -18,6 +18,7 @@ from datetime import datetime, timedelta, timezone
 import requests
 
 from .. import config
+from ..guardrails import validate_url
 from ..paper import make_paper
 
 ATOM_NS = "{http://www.w3.org/2005/Atom}"
@@ -88,7 +89,9 @@ def fetch(
 
     Retries transient failures (429/5xx, network errors) with backoff.
     Returns papers newest-first. Raises RuntimeError after all retries.
+    Guardrail: the source URL is allowlist-checked before any request.
     """
+    validate_url(config.ARXIV_API_URL)
     query = build_search_query(days)
     params = {
         "search_query": query,
