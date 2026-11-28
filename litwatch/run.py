@@ -11,7 +11,8 @@ Outputs:
 - A one-line summary printed to stdout, plus deadline watch lines.
 
 Exit code 0 on a completed run even if zero candidates were found;
-exit code 2 if both sources failed.
+exit code 2 if both sources failed; exit code 3 if the kill switch
+is engaged (no run is recorded and nothing is fetched or stored).
 """
 
 from __future__ import annotations
@@ -28,6 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from litwatch import db as kb  # noqa: E402
 from litwatch import deadlines  # noqa: E402
 from litwatch import graph  # noqa: E402
+from litwatch import killswitch  # noqa: E402
 from litwatch.sources import arxiv_api  # noqa: E402
 
 
@@ -47,6 +49,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     run_id = args.run_id or datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-") + uuid.uuid4().hex[:6]
+    stopped, stop_reason = killswitch.is_stopped()
+    if stopped:
+        print(f"[litwatch] run refused: kill switch engaged: {stop_reason}")
+        print("  clear it with: python -m litwatch.killswitch --clear")
+        return 3
     started_at = datetime.now(timezone.utc).isoformat()
     db_path = Path(args.db)
     db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -95,7 +102,9 @@ def main(argv: list[str] | None = None) -> int:
     if final.get("error"):
         print(f"  ERROR: {final['error']}")
     for item in summary.get("top5", []):
-        print(f"  - {item['arxiv_id']}  {item['title'][:100]}")
+        print(f"  - {item['arxiv_id']}  [{item.get('score')}]  {item['title'][:100]}")
+        if item.get("why"):
+            print(f"      why: {item['why']}")
     print("  deadlines:")
     for line in deadlines.summary_lines(deadlines.load()):
         print(f"    {line}")
