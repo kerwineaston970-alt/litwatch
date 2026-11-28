@@ -16,6 +16,7 @@ import time
 import feedparser
 
 from .. import config
+from ..guardrails import validate_url
 from ..paper import make_paper
 
 USER_AGENT = "LitWatch/0.1 (research-watch agent)"
@@ -42,6 +43,7 @@ def _parse_entry(entry, category: str) -> dict | None:
 def fetch_category(category: str, retries: int = config.MAX_RETRIES) -> list[dict]:
     """Fetch one category's recent-listing RSS feed."""
     url = config.ARXIV_RSS_URLS[category]
+    validate_url(url)  # guardrail: only arXiv hosts, before any request
     last_error: Exception | None = None
     for attempt in range(1, retries + 1):
         try:
