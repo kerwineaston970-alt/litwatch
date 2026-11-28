@@ -1,10 +1,11 @@
 """LitWatch pipeline as a LangGraph state graph.
 
-Nodes: ``fetch`` -> ``triage`` -> ``store`` -> ``summarize``.
-The graph is deliberately small and deterministic in v0.1: fetching and
-triage use no LLM calls, so a judge run costs nothing and needs no API
-key. LLM ranking is a later stage (8–24h); it will plug in as an
-extra node between ``triage`` and ``store``.
+Nodes: ``fetch`` -> ``triage`` -> ``rank`` -> ``store`` -> ``summarize``.
+The graph is deliberately small and deterministic: fetching, triage and
+ranking use no LLM calls, so a judge run costs nothing and needs no API
+key. Ranking (8–24h stage) scores each candidate on topic fit, recency
+and signal, with an edge-topic penalty, so the Top 5 is a real ranking
+instead of a time sort.
 
 State is a plain TypedDict; every node appends one JSON-able event to
 ``trace`` so the whole run is auditable from the trace file.
@@ -17,6 +18,8 @@ from typing import TypedDict
 from langgraph.graph import END, StateGraph
 
 from . import db as kb
+from . import killswitch
+from .rank import rank_candidates
 from .sources import arxiv_api, arxiv_rss
 from .triage import triage_all
 
@@ -32,6 +35,7 @@ class RunState(TypedDict, total=False):
     fetched: list[dict]
     candidates: list[dict]
     rejected: list[dict]
+    ranked: list[dict]
     new_papers: int
     duplicates: int
     error: str
@@ -83,6 +87,17 @@ def triage_node(state: RunState) -> RunState:
     )
 
 
+def rank_node(state: RunState) -> RunState:
+    ranked = rank_candidates(state.get("candidates", []))
+    state["ranked"] = ranked
+    return _event(
+        state, "rank",
+        candidates=len(ranked),
+        top_score=ranked[0]["rank"]["score"] if ranked else 0,
+        top_id=ranked[0]["arxiv_id"] if ranked else "",
+    )
+
+
 def store_node(state: RunState) -> RunState:
     conn = kb.connect(state["db_path"])
     try:
@@ -96,11 +111,12 @@ def store_node(state: RunState) -> RunState:
 
 
 def summarize_node(state: RunState) -> RunState:
-    top = sorted(
+    ranked = state.get("ranked") or sorted(
         state.get("candidates", []),
         key=lambda p: (p.get("published", ""), p.get("title", "")),
         reverse=True,
-    )[:5]
+    )
+    top = ranked[:5]
     summary = {
         "fetched": len(state.get("fetched", [])),
         "candidates": len(state.get("candidates", [])),
@@ -108,7 +124,13 @@ def summarize_node(state: RunState) -> RunState:
         "duplicates": state.get("duplicates", 0),
         "source_used": state.get("source_used", ""),
         "top5": [
-            {"arxiv_id": p["arxiv_id"], "title": p["title"]} for p in top
+            {
+                "arxiv_id": p["arxiv_id"],
+                "title": p["title"],
+                "score": p.get("rank", {}).get("score"),
+                "why": "; ".join(p.get("rank", {}).get("reasons", [])),
+            }
+            for p in top
         ],
     }
     state["summary"] = summary
@@ -119,18 +141,43 @@ def build_graph() -> StateGraph:
     graph = StateGraph(RunState)
     graph.add_node("fetch", fetch_node)
     graph.add_node("triage", triage_node)
+    graph.add_node("rank", rank_node)
     graph.add_node("store", store_node)
     graph.add_node("summarize", summarize_node)
     graph.set_entry_point("fetch")
     graph.add_edge("fetch", "triage")
-    graph.add_edge("triage", "store")
+    graph.add_edge("triage", "rank")
+    graph.add_edge("rank", "store")
     graph.add_edge("store", "summarize")
     graph.add_edge("summarize", END)
     return graph.compile()
 
 
 def run_once(**kwargs) -> RunState:
-    """Run the pipeline once and return the final state (with trace)."""
+    """Run the pipeline once and return the final state (with trace).
+
+    Kill-switch defence in depth: if the switch is engaged, refuse
+    before fetching or storing anything, with the reason in ``error``
+    and in the trace. The CLI checks first too, so this path is only
+    reached by direct callers.
+    """
+    engaged, reason = killswitch.is_stopped()
+    if engaged:
+        initial: RunState = {
+            "run_id": kwargs.get("run_id", ""),
+            "days": kwargs.get("days", 7),
+            "max_results": kwargs.get("max_results", 200),
+            "use_mock": kwargs.get("use_mock", False),
+            "mock_papers": kwargs.get("mock_papers", []),
+            "db_path": kwargs.get("db_path", ""),
+            "trace": [{"node": "kill_switch", "engaged": True, "reason": reason}],
+            "error": f"kill switch engaged: {reason}",
+            "fetched": [],
+            "candidates": [],
+            "ranked": [],
+            "summary": {},
+        }
+        return initial
     app = build_graph()
     initial: RunState = {
         "run_id": kwargs.pop("run_id"),
