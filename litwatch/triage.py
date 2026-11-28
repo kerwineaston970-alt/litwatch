@@ -16,6 +16,7 @@ hit does NOT pass on its own — it still needs a core keyword.
 from __future__ import annotations
 
 from . import config
+from .guardrails import flag_hostile
 
 
 def triage(paper: dict) -> dict:
@@ -34,6 +35,9 @@ def triage(paper: dict) -> dict:
         "core_hits": core_hits,
         "subdivision_hits": sub_hits,
         "reason": reason,
+        # Guardrail (24–48h): paper text is data, never instructions.
+        # Flagging only records the finding; it never decides pass/fail.
+        "hostile_flags": flag_hostile(paper),
     }
 
 
