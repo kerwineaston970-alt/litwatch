@@ -2,6 +2,7 @@
 __pycache__/
 *.pyc
 .env
+STOP
 data/litwatch.db
 data/litwatch.db-*
 traces/
