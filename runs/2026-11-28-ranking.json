@@ -1,0 +1,64 @@
+{
+  "date": "2026-11-28",
+  "stage": "8-24h ranking (deterministic, no LLM)",
+  "candidates": 32,
+  "ranked_at": "2026-11-28T00:45:00+00:00",
+  "top5": [
+    {
+      "arxiv_id": "2611.34254v1",
+      "title": "Crucible: Evaluating LLM Agents in Executable Chemistry Research Environments",
+      "score": 67,
+      "why": "planning; core topic in title",
+      "url": "https://arxiv.org/abs/2611.34254"
+    },
+    {
+      "arxiv_id": "2611.33676v1",
+      "title": "Interactive Proofs as a Unified Framework for Evaluating and Leveraging Verifiable Proof Generation by LLM Agents",
+      "score": 67,
+      "why": "tool use; core topic in title",
+      "url": "https://arxiv.org/abs/2611.33676"
+    },
+    {
+      "arxiv_id": "2611.33402v1",
+      "title": "Partial Routing: Trace-Tuned Delegation for Resource-Efficient Agentic Workflows",
+      "score": 63,
+      "why": "planning; core topic in title",
+      "url": "https://arxiv.org/abs/2611.33402"
+    },
+    {
+      "arxiv_id": "2611.31559v1",
+      "title": "COGENT: A Modular Cognitive Architecture for Agentic User Simulation",
+      "score": 63,
+      "why": "evaluation; core topic in title",
+      "url": "https://arxiv.org/abs/2611.31559"
+    },
+    {
+      "arxiv_id": "2611.31543v1",
+      "title": "Reproducible Social Structure Emerges From Free-Form Interaction Among LLM Agents",
+      "score": 63,
+      "why": "multi-agent; core topic in title",
+      "url": "https://arxiv.org/abs/2611.31543"
+    }
+  ],
+  "bottom3": [
+    {
+      "arxiv_id": "2611.31312v1",
+      "title": "Evolutionary AI Control: Population-Level Safety Under Reproduction, Heredity, and Selection",
+      "score": 34,
+      "why": "multi-agent"
+    },
+    {
+      "arxiv_id": "2611.29368v1",
+      "title": "SAE-Audit: Clinical-Trial Prediction via Inference-Time Optimization of Black-Box LLMs Audited by Sparse Autoencoder Evidence",
+      "score": 34,
+      "why": "planning"
+    },
+    {
+      "arxiv_id": "2611.34536v1",
+      "title": "Kant-Q: A Q-Learning Algorithm for Kantian Equilibrium in Symmetric Markov Games",
+      "score": 33,
+      "why": "multi-agent; edge topic: kantian equilibrium"
+    }
+  ],
+  "note": "Ranked from the 32 candidates of the 2026-11-28 first pull (runs/2026-11-28-first-pull.json). Edge papers sink but are not removed."
+}
