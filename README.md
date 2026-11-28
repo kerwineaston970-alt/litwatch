@@ -23,6 +23,18 @@ watches conference deadlines, and produces a weekly reading brief
   TBA (no date invented).
 - **LangGraph pipeline** — `fetch → triage → store → summarize`, with a
   JSONL audit trace for every run.
+- **Kill switch** — `python -m litwatch.killswitch --stop --reason "..."`
+  refuses any new run (exit 3, nothing fetched or stored) until
+  `python -m litwatch.killswitch --clear`; `LITWATCH_STOP=1` works too.
+- **Live monitor** — `python -m litwatch.monitor` reads the KB, the kill
+  switch and the deadline seed and warns about an engaged switch, an
+  unfinished or empty last run, an RSS fallback, or a stale brief.
+- **Guardrails** — source allowlist (arXiv hosts only, https only,
+  checked before any request); paper titles/abstracts are data, never
+  instructions — instruction-injection phrasing is flagged in the
+  triage verdict but cannot change triage, ranking or control flow.
+  Trap Pack run still pending: the pack is distributed via the
+  hackathon Discord and has not been received yet.
 - **Mock mode** — bundled fixtures let a judge run the whole pipeline
   offline in under a minute.
 
@@ -31,9 +43,10 @@ watches conference deadlines, and produces a weekly reading brief
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python -m unittest discover -s tests -v   # 9 unit tests, no network
+python -m unittest discover -s tests -v   # 25 unit tests, no network
 python -m litwatch.run --mock             # offline demo run on fixtures
 python -m litwatch.run                    # live run (arXiv API, last 7 days)
+python -m litwatch.monitor                # health check: kill switch, last run, deadlines
 ```
 
 No API key, no account, no secrets. The live run only reads the public
@@ -41,10 +54,12 @@ arXiv API/RSS feeds.
 
 ## Cost of one judge run
 
-**$0.** v0.1 makes zero LLM calls: fetching and triage are deterministic
-(keyword rules + SQLite). arXiv is free and keyless. A later stage adds
-LLM ranking; its model and cost will be documented in `AGENT.md` when it
-lands.
+**$0.** LitWatch makes zero LLM calls: fetching, triage and ranking are
+deterministic (keyword rules + explainable scoring + SQLite). arXiv is
+free and keyless. Ranking is deliberately not LLM-based: a deterministic
+ranker already separates core agent papers from edge candidates, and an
+LLM would add cost and a prompt-injection surface for little gain on a
+Top 5. See `AGENT.md` for the scoring breakdown.
 
 ## Safety
 
@@ -52,8 +67,9 @@ lands.
   email, posts nothing, spends no money.
 - **Least privilege.** No credentials exist in v0.1; `.env.example` holds
   only non-secret settings. Never commit a filled-in `.env`.
-- **Kill switch / guardrails / live monitor:** planned for the 24–48h stage,
-  including a run against the hackathon Trap Pack once it is available.
+- **Kill switch / guardrails / live monitor:** done in the 24–48h stage
+  (see below); the run against the hackathon Trap Pack is still pending
+  — the pack is distributed via Discord and has not been received yet.
 - **Audit trail.** Every run writes `traces/<run_id>.jsonl` (node events)
   and a row in the `runs` table.
 
@@ -71,6 +87,9 @@ litwatch/
     deadlines.py     deadline watch (open/closed/tba)
     graph.py         LangGraph pipeline
     run.py           CLI: one unattended run
+    killswitch.py    STOP-file / env-var kill switch + CLI
+    monitor.py       live health check from KB + kill switch + deadlines
+    guardrails.py    source allowlist + hostile-text flagging
     data/deadlines.json    verified deadline seed
   tests/             unittest suite + Atom fixtures
   traces/            JSONL audit traces (gitignored except samples)
@@ -79,8 +98,10 @@ litwatch/
 ## Status
 
 - 0–8h (Nov 28 daytime): scaffold + source adapters + KB + traces. ✅
-- 8–24h: ranking, weekly brief (Top 5), scheduler.
-- 24–48h: guardrails, kill switch, monitor panel, mock mode, Trap Pack run.
+- 8–24h: ranking, weekly brief (Top 5), scheduler. ✅ (ranking done;
+  scheduler is the weekly brief cadence, not a separate daemon)
+- 24–48h: guardrails, kill switch, monitor panel, mock mode. ✅ (code
+  done and tested; Trap Pack run still pending — pack not received)
 - 48–66h: demo video (≤3 min, one full unattended run), judge dry run.
 - 66–72h: buffer + submit (before Dec 1 02:00 Beijing).
 
