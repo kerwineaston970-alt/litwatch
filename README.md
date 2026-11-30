@@ -9,6 +9,15 @@ sources, triages new papers into a deduplicated SQLite knowledge base,
 watches conference deadlines, and produces a weekly reading brief
 (Top 5 + why each is worth reading).
 
+## Demo video (1:58)
+
+[Watch the demo (mp4, 2.8 MB)](demo/litwatch-demo.mp4) — one full
+unattended run: the mock run live on screen (4 papers in, 2 candidates,
+Top 1 scored 70), a real-data cutaway (403 papers → 32 candidates),
+Top 5 + deadlines, guardrails + kill switch, and the judge reproduction
+path (~30 s). AI voiceover; the run on screen is a real recorded mock
+run, not staged output.
+
 ## What it does (v0.1, 0–8h scaffold)
 
 - **arXiv API adapter** — calibrated query over cs.AI / cs.CL / cs.LG / cs.MA,
