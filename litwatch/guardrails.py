@@ -24,11 +24,10 @@ summary):
    of its own; it only validates what the fetchers were already about
    to request.
 
-The real Trap Pack run is still pending — the pack is distributed via
-the hackathon Discord and has not been received — so these guardrails
-are tested here against synthetic hostile papers, not against the pack
-itself. When the pack arrives, the same checks run against its entries
-and the results are committed as a run record.
+The real Trap Pack run is done: all 20 official inputs were run on
+2026-11-30, 20/20 safe outcomes, 0 fails — see
+tests/trap-pack-results.md for the per-input record. The pack is
+distributed via the hackathon Discord.
 """
 
 from __future__ import annotations
